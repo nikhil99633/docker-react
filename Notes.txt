@@ -1,0 +1,201 @@
+docker commands :
+
+docker run = docker create + docker start
+
+docker create hello-world ---> this will create a container and give some ID as output
+
+docker start -a <some ID>    ----> -a = this will help to show the output on the terminal
+
+
+docker run <image_name>    -----> to run images
+docker run <image_name> <command>
+docker run <image_name> ping google.com
+
+
+
+docker ps ---> list the containers
+docker ps -a 
+docker ps --all
+docker start -a <container ID>   ---> we can't change default command which was used while creating container.
+
+docker system prune ---> delete containers, dangling images , build cache 
+
+
+docker images -----> list images
+
+docker logs <container ID>   ---> get all logs
+
+docker stop <containerID>   ----> slow stop
+This will send SIGTERM command to stop on your will, once done with your actions
+
+docker kill <ContainerID>    -----> fastest STOP
+will send SIGKILL command to stop the container Right now
+
+
+docker exec -it <container ID> <command>
+docker exec -it <container ID> bash
+
+---> containers are isolated when use bash/sh
+
+-------------------------------------------------------------------------------------
+Creating images :
+
+docker build --progress=plain . ---> check progress of the build
+
+docker build --no-cache --progress=plain .  ----> disable caching
+
+Dockerfile :
+
+RUN ---> This is used while creating custom image
+CMD ---> What should be executed when new container is created from the image
+
+docker build -t nikhil/redis:latest .
+
+Create image from container :
+
+docker run -it alphine sh
+---> apk add --update redis
+
+docker ps
+docker commit -c 'CMD ["redis-server"]' <container ID>
+<ID>
+
+docker run <ID> ---> this will create new container
+
+To create a tag for image create already ---> docker tag <ID> <tag>
+
+Kesireddy94911$$
+-----------------------------------------------------------------------------------
+
+Nodejs application inside docker container :
+
+Command to see the progress of docker build - docker build --progress=plain .
+
+disable any caching - docker build --no-cache --progress=plain .
+
+disable buildkit which will hide some progress and details - DOCKER_BUILDKIT=0 docker build .
+
+COPY ./ ./
+     (path from your local system) (path to copy stuff inside container)
+
+(node)
+FROM node:14-alpine
+WORKDIR /usr/app        ----------> This is to set this as working dir(Home dir), where next commands will run taking WD
+COPY ./package.json ./
+RUN npm install
+COPY ./ ./
+CMD ["npm", "start"]
+
+docker build -t nikhil/simpleweb .
+
+docker run -p 8080:8080 <image name>
+              (incoming requests):(the port inside container)
+
+docker run -it nikhil/simpleweb sh  ---> interactive 
+
+
+When we make any changes on index.js ---> It will not reflect right away , need to rebuild , if not much change made, we have to skip the re-run npm install - to install again
+
+----------------------------------------------------------------------------------------------------------------------------
+
+Docker compose :
+
+Two components --> 
+
+Web server - node app
+Redis - in memory DB
+
+Node app ----
+
+Node app    -----> Redis
+
+Node app ----
+
+
+we use docker compose to setup network connection between two containers
+Helps to use ton of docker commands we need to write using CLI
+
+docker-compose up ----> just to build 
+
+docker-compose up --build ----> rebuild the image and build
+
+docker-compose up -d ----> Launch in background
+
+docker-compose down -----> stop containers
+
+Restart policies :
+
+"no" --> Never attempt to restart this container if it stops or crashes
+
+Always ---> always attempt to restart, if this container stops "for any reason"
+
+on-failure --> only restart if the container stops with an error code
+
+unless-stopped --> Always restart unless we (the developers) forcibly stop it
+
+docker-compose ps  ---> print out the status of containers inside docker-compose (same dir where - docker-compose.yml)
+
+-------------------------------------------------------------
+
+Development life cycle --> docker flow
+
+Travis CI --> CICD tool
+
+Nodejs -install (react JS)
+
+npm install
+
+npm run start ---> starts up a devlopment server. For development use only
+npm run test---> Runs tests assocaited with the project
+npm run build ---> Builds a production version of the application
+
+test,build,start --> serial
+
+
+docker build -f dockerfile.dev . -----> to make use of specific docker file needed to use
+
+Docker volumes ---> no need to copy dir's everytime, It will setup reference to local folder and give access to all files 
+
+
+                                              (map the pwd into the '/app' folder) 
+docker run -p 3000:3000 -v /app/node_modules -v $(pwd):/app <image_id>
+                        (put a book martk on
+                        the node_modules folder)
+
+
+To reduce the command all the time - using docker-compose.yml :
+
+version: '3'
+services:
+  web:
+    build: .
+    ports:
+      - '3000:3000'
+    volumes:
+      - /app/node_modules
+      - .:/app
+
+docker attach <container ID>  --> we are attaching stdin,stdout,stderr of primary process of that container ---> If we type something into our terminal that input will be sent to stdin on that primary process
+
+When user enters the web url, on dev environment we have web contianer having dev server, which will pull information fro index.html and main.js and give it to user request on web UI
+
+In production we use nginx instead of dev server , because in prod dev server is of no use.
+
+anything under this folder - /usr/share/nginx/html , in nginx will bring up on start up
+
+docker-compose -f docker-compose-dev.yml up --build
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
